@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartHomes - Detalhes do Sensor</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="loading" class="hidden">
+        <div class="spinner"></div>
+    </div>
+
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="navbar-brand">
+                <span>SmartHomes</span>
+            </div>
+            <div class="navbar-user">
+                <div class="user-info">
+                    <div class="user-details">
+                        <div class="user-name" id="user-name">Carregando...</div>
+                        <div class="user-email" id="user-email">...</div>
+                    </div>
+                </div>
+                <button class="btn btn-secondary" onclick="logout()">Sair</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <nav class="breadcrumb">
+            <a href="dashboard.html" class="breadcrumb-item">Dashboard</a>
+            <span class="breadcrumb-separator">›</span>
+            <a href="#" class="breadcrumb-item" id="breadcrumb-home">Casa</a>
+            <span class="breadcrumb-separator">›</span>
+            <span class="breadcrumb-item active" id="breadcrumb-sensor-name">Sensor</span>
+        </nav>
+
+        <div class="card mb-4">
+            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h2 class="card-title" id="sensor-name">Carregando...</h2>
+                    <span class="badge badge-success" id="sensor-status">Ativo</span>
+                </div>
+                <button class="btn btn-outline" onclick="showEditSensorModal()">
+                    Editar Sensor
+                </button>
+            </div>
+            <div class="card-body">
+                <div class="info-list">
+                    <div class="info-item">
+                        <span class="info-label">Tipo</span>
+                        <span class="info-value" id="sensor-type">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Unidade</span>
+                        <span class="info-value" id="sensor-unit">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Última Leitura</span>
+                        <span class="info-value" id="last-reading-time">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Valor Atual</span>
+                        <span class="info-value" id="last-reading-value" style="font-size: 1.25rem; font-weight: 700; color: var(--primary);">-</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-container"> 
+            <div class="card stat-item">
+                <div class="card-title">Leituras Registadas</div>
+                <div class="card-info" id="reading-count">0</div>
+            </div>
+            <div class="card stat-item">
+                <div class="card-title">Regras de Alerta</div>
+                <div class="card-info" id="rule-count">0</div>
+            </div>
+            <div class="card stat-item">
+                <div class="card-title">Alertas Disparados</div>
+                <div class="card-info" id="alert-count">0</div>
+            </div>
+        </div>
+
+        <div id="message-container"></div>
+
+        <div class="section-header mt-4">
+            <h2 class="section-title">Leituras Recentes</h2>
+            <button class="btn btn-primary" onclick="showAddReadingModal()">+ Nova Leitura</button>
+        </div>
+        <div id="readings-container"></div>
+        <div id="empty-readings" class="empty-state hidden">
+            <h3>Nenhuma leitura registada</h3>
+            <p>Adicione a primeira leitura para este sensor.</p>
+        </div>
+
+        <div class="section-header mt-4">
+            <h2 class="section-title">Regras de Alerta</h2>
+            <button class="btn btn-primary" onclick="showAddRuleModal()">+ Nova Regra</button>
+        </div>
+        <div id="rules-container"></div>
+        <div id="empty-rules" class="empty-state hidden">
+            <h3>Nenhuma regra configurada</h3>
+            <p>Crie regras para monitorizar este sensor.</p>
+        </div>
+    </div>
+
+    <div id="add-reading-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Nova Leitura</h3>
+                <button class="close-btn" onclick="closeAddReadingModal()">&times;</button>
+            </div>
+            <form id="add-reading-form">
+                <div class="form-group">
+                    <label class="form-label">Valor da Leitura</label>
+                    <input type="number" step="0.01" id="reading-value" class="form-control" required>
+                    <div class="form-helper">Unidade: <span id="reading-unit-helper">-</span></div>
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <button type="button" class="btn btn-secondary" onclick="closeAddReadingModal()" style="flex: 1;">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Registar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="add-rule-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Nova Regra de Alerta</h3>
+                <button class="close-btn" onclick="closeAddRuleModal()">&times;</button>
+            </div>
+            <form id="add-rule-form">
+                <div class="form-group">
+                    <label class="form-label">Nome da Regra</label>
+                    <input type="text" id="rule-name" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Condição</label>
+                    <select id="rule-condition" class="form-control" required>
+                        <option value="GreaterThan">Maior que (>)</option>
+                        <option value="LessThan">Menor que (<)</option>
+                        <option value="Equals">Igual a (=)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Valor Limite</label>
+                    <input type="number" step="0.1" id="rule-threshold" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Gravidade</label>
+                    <select id="rule-severity" class="form-control" required>
+                        <option value="Info">Informação</option>
+                        <option value="Aviso">Aviso</option>
+                        <option value="Crítico">Crítico</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Mensagem</label>
+                    <input type="text" id="rule-message" class="form-control" required>
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <button type="button" class="btn btn-secondary" onclick="closeAddRuleModal()" style="flex: 1;">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Criar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="edit-sensor-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Editar Dados do Sensor</h3>
+                <button type="button" class="close-btn" onclick="closeEditSensorModal()">&times;</button>
+            </div>
+            <form id="update-sensor-form">
+                <input type="hidden" id="edit-sensor-id">
+                
+                <div class="form-group">
+                    <label class="form-label">Nome</label>
+                    <input type="text" id="edit-sensor-name" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Tipo de Sensor</label>
+                    <select id="edit-sensor-type" class="form-control" onchange="updateSensorUnit('edit-sensor-type', 'edit-sensor-unit')" required>
+                        <option value="Temperature">Temperatura</option>
+                        <option value="Humidity">Humidade</option>
+                        <option value="EnergyConsumption">Consumo Energético</option>
+                        <option value="Motion">Movimento</option>
+                        <option value="Light">Luminosidade</option>
+                        <option value="AirQuality">Qualidade do Ar</option>
+                        <option value="DoorWindow">Porta/Janela</option>
+                        <option value="WaterLeak">Fuga de Água</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Unidade de Medida</label>
+                    <select id="edit-sensor-unit" class="form-control" required>
+                        </select>
+                </div>
+
+                <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                    <button type="button" class="btn btn-secondary" onclick="closeEditSensorModal()" style="flex: 1;">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/sensor-details.js"></script>
+</body>
+</html>

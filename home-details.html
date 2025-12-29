@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartHomes - Detalhes da Casa</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="nav">
+    <div class="navbar-content">
+        <div class="navbar-brand">
+            <span>SmartHomes</span>
+        </div>
+        <div class="navbar-user">
+            <div class="user-info">
+                <div class="user-details">
+                    <div class="user-name" id="user-name"></div>
+                    <div class="user-email" id="user-email"></div>
+                </div>
+            </div>
+            <button class="btn btn-secondary" onclick="logout()">Sair</button>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb">
+        <a href="dashboard.html" class="breadcrumb-item">Dashboard</a>
+        <span class="breadcrumb-separator">›</span>
+        <span class="breadcrumb-item active" id="breadcrumb-home-name">Casa</span>
+    </nav>
+
+    <!-- Informação da Casa -->
+    <div class="card mb-4">
+        <div class="card-header">
+            
+            <h2 class="card-title" id="home-name">A carregar...</h2>
+            <span class="badge" id="home-status"></span>
+        </div>
+        <div class="card-body">
+            <div class="info-list">
+                <div class="info-item">
+                    <span class="info-label">Morada</span>
+                    <span class="info-value" id="home-address">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Área</span>
+                    <span class="info-value" id="home-area">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Cidade</span>
+                    <span class="info-value" id="city">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Temperatura Exterior</span>
+                    <span class="info-value" id="outdoor-temp">-</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Humidade</span>
+                    <span class="info-value" id="humidity">-</span>
+                </div>
+            </div>
+        </div>
+        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+         <div>
+            <span class="badge" id="home-status"></span>
+            </div>
+            <button class="btn btn-outline" onclick="showEditHomeModal()" style="padding: 0.5rem 1rem; font-size: 0.875rem;">
+                Editar Casa
+            </button>
+        </div>
+    </div>
+
+    <!-- Estatísticas -->
+    <div class="stats-container"> <div class="card stat-item">
+        <div class="card-title">Sensores</div>
+        <div class="card-info" id="sensor-count">0</div>
+    </div>
+    <div class="card stat-item">
+        <div class="card-title">Alertas Ativos</div>
+        <div class="card-info" id="alert-count">0</div>
+    </div>
+    <div class="card stat-item">
+        <div class="card-title">Regras Ativas</div>
+        <div class="card-info" id="rule-count">0</div>
+    </div>
+</div>
+
+    <!-- Cabeçalho Sensores -->
+    <div class="section-header">
+        <h2 class="section-title">Sensores</h2>
+        <button class="btn btn-primary" onclick="showAddSensorModal()">Adicionar Sensor</button>
+    </div>
+
+    <!-- Mensagens -->
+    <div id="message-container"></div>
+
+    <!-- Loading -->
+    <div id="loading" class="hidden">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Lista de Sensores -->
+    <div id="sensors-container" class="grid"></div>
+
+    <!-- Estado vazio -->
+    <!-- <div id="empty-sensors" class="empty-state hidden">
+        <h3>Nenhum sensor registado</h3>
+        <p>Adicione sensores para começar a monitorização</p>
+        <button class="btn btn-primary" onclick="showAddSensorModal()">Adicionar Sensor</button>
+    </div> -->
+
+</div>
+
+<!-- Modal Adicionar Sensor -->
+<div id="add-sensor-modal" class="modal hidden">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Adicionar Sensor</h3>
+            <button class="close-btn" onclick="closeAddSensorModal()">&times;</button>
+        </div>
+
+        <form id="add-sensor-form">
+            <div class="form-group">
+                <label for="sensor-name">Nome</label>
+                <input type="text" id="sensor-name" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+                <label for="sensor-type">Tipo</label>
+                <select id="sensor-type" class="form-control" required onchange="updateSensorUnit()">
+                    <option value="">Selecione</option>
+                    <option value="Temperature">Temperatura</option>
+                    <option value="Humidity">Humidade</option>
+                    <option value="EnergyConsumption">Consumo Energético</option>
+                    <option value="Motion">Movimento</option>
+                    <option value="Light">Luminosidade</option>
+                    <option value="AirQuality">Qualidade do Ar</option>
+                    <option value="DoorWindow">Porta/Janela</option>
+                    <option value="WaterLeak">Fuga de Água</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="sensor-unit">Unidade</label>
+                <select id="sensor-unit" class="form-control" required>
+                    <option value="">Selecione o tipo primeiro</option>
+                </select>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeAddSensorModal()">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Criar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="edit-home-modal" class="modal hidden">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Editar Informações da Casa</h3>
+            <button class="close-btn" onclick="closeEditHomeModal()">&times;</button>
+        </div>
+
+        <form id="update-home-form">
+            <input type="hidden" id="edit-home-id">
+
+            <div class="form-group">
+                <label class="form-label">Nome da Casa</label>
+                <input type="text" id="edit-home-name" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Morada</label>
+                <input type="text" id="edit-home-address" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Latitude</label>
+                <input type="number" step="0.01" id="edit-home-latitude" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Longitude</label>
+                <input type="number" step="0.01" id="edit-home-longitude" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Área (m²)</label>
+                <input type="number" step="0.01" id="edit-home-area" class="form-control" required>
+            </div>
+            <div class="modal-actions mt-3">
+                <button type="button" class="btn btn-secondary" onclick="closeEditHomeModal()">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Guardar Alterações</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/notifications.js"></script>
+<script src="js/home-details.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartHomes - Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="navbar-brand">
+                <span>SmartHomes</span>
+            </div>
+            <div class="navbar-user">
+                <div class="user-info">
+                    <div class="user-details">
+                        <div class="user-name" id="user-name">Carregando...</div>
+                        <div class="user-email" id="user-email">...</div>
+                    </div>
+                </div>
+                <button class="btn btn-secondary" onclick="logout()">Sair</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Dashboard</h1>
+                <p class="page-subtitle">Gerencie suas casas inteligentes</p>
+            </div>
+            <button class="btn btn-primary" onclick="showAddHomeModal()">
+                + Nova Casa
+            </button>
+        </div>
+
+        <!-- Mensagens -->
+        <div id="message-container"></div>
+
+        <!-- Loading -->
+        <div id="loading" class="hidden">
+            <div class="spinner"></div>
+        </div>
+
+        <!-- Lista de casas -->
+        <div id="homes-container" class="grid"></div>
+
+        <!-- Estado vazio -->
+        <div id="empty-state" class="empty-state hidden">
+            <h3>Nenhuma casa registada</h3>
+            <p>Comece por adicionar a sua primeira casa inteligente</p>
+            <button class="btn btn-primary mt-3" onclick="showAddHomeModal()">
+                + Adicionar Primeira Casa
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal Adicionar Casa -->
+    <div id="add-home-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Adicionar Nova Casa</h3>
+                <button class="close-btn" onclick="closeAddHomeModal()">&times;</button>
+            </div>
+            <form id="add-home-form">
+                <div class="form-group">
+                    <label class="form-label" for="home-name">Nome da Casa</label>
+                    <input type="text" id="home-name" class="form-control" placeholder="Casa Principal" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="home-address">Morada</label>
+                    <input type="text" id="home-address" class="form-control" placeholder="Rua das Flores, 123" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="home-latitude">Latitude</label>
+                    <input type="number" step="0.000001" id="home-latitude" class="form-control" placeholder="41.4416" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="home-longitude">Longitude</label>
+                    <input type="number" step="0.000001" id="home-longitude" class="form-control" placeholder="-8.2918" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="home-area">Área (m²)</label>
+                    <input type="number" step="0.01" id="home-area" class="form-control" placeholder="120.5" required>
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <button type="button" class="btn btn-secondary" onclick="closeAddHomeModal()" style="flex: 1;">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">
+                        Criar Casa
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>
